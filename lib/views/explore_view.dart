@@ -1,12 +1,9 @@
-// lib/views/explore_view.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-// 1. Ubah menjadi StatefulWidget
 class ExploreView extends StatefulWidget {
   ExploreView({super.key});
 
-  // Data dummy dipindahkan ke sini agar bisa diakses oleh State
   final List<Map<String, dynamic>> topRecommendations = [
     {
       'title': 'Goat Life',
@@ -23,7 +20,7 @@ class ExploreView extends StatefulWidget {
       'description': 'Kumpulan cerita pendek tentang bagaimana orang berpikir tentang uang dan mengajarkan cara membuat keputusan finansial yang lebih baik.',
       'rating': 4.7,
       'reviews': 12890,
-      'imageUrl': 'assets/images/2.png', // Path gambar diubah
+      'imageUrl': 'assets/images/2.png',
       'color': const Color(0xFF2F4F4F),
     },
     {
@@ -32,7 +29,7 @@ class ExploreView extends StatefulWidget {
       'description': 'Sejarah singkat umat manusia dari zaman batu hingga era modern, mengeksplorasi bagaimana Homo sapiens menjadi spesies dominan.',
       'rating': 4.6,
       'reviews': 23456,
-      'imageUrl': 'assets/images/3.png', // Path gambar diubah
+      'imageUrl': 'assets/images/3.png',
       'color': const Color(0xFF556B2F),
     },
     {
@@ -41,7 +38,7 @@ class ExploreView extends StatefulWidget {
       'description': 'Aturan untuk fokus sukses di dunia yang penuh distraksi, mengajarkan bagaimana mengembangkan kemampuan bekerja secara mendalam.',
       'rating': 4.5,
       'reviews': 9876,
-      'imageUrl': 'assets/images/5.jpeg', // Path gambar diubah
+      'imageUrl': 'assets/images/5.jpeg',
       'color': const Color(0xFFCC7722),
     },
   ];
@@ -83,59 +80,45 @@ class ExploreView extends StatefulWidget {
       'imageUrl': 'assets/images/5.jpeg',
       'color': const Color(0xFF2F4F4F),
     },
-    // ... (data dummy lainnya tetap sama)
   ];
 
   @override
   State<ExploreView> createState() => _ExploreViewState();
 }
 
-// 2. Buat Class State
 class _ExploreViewState extends State<ExploreView> {
-  // 3. Tambahkan state untuk pencarian
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  
-  // 4. Tambahkan list untuk data yang sudah difilter
   List<Map<String, dynamic>> _filteredTopRecommendations = [];
   List<Map<String, dynamic>> _filteredPopularBooks = [];
 
   @override
   void initState() {
     super.initState();
-    // 5. Inisialisasi list filter dengan data penuh saat pertama kali dibuka
     _filteredTopRecommendations = widget.topRecommendations;
     _filteredPopularBooks = widget.popularBooks;
-    
-    // 6. Tambahkan listener ke controller
     _searchController.addListener(_filterLists);
   }
 
   @override
   void dispose() {
-    // 7. Bersihkan controller
     _searchController.removeListener(_filterLists);
     _searchController.dispose();
     super.dispose();
   }
 
-  // 8. Buat fungsi untuk memfilter
   void _filterLists() {
     setState(() {
       _searchQuery = _searchController.text.toLowerCase();
-
       if (_searchQuery.isEmpty) {
-        // Jika search kosong, tampilkan semua
         _filteredTopRecommendations = widget.topRecommendations;
         _filteredPopularBooks = widget.popularBooks;
       } else {
-        // Jika ada query, filter kedua list
         _filteredTopRecommendations = widget.topRecommendations
             .where((book) =>
                 book['title'].toLowerCase().contains(_searchQuery) ||
                 book['author'].toLowerCase().contains(_searchQuery))
             .toList();
-        
         _filteredPopularBooks = widget.popularBooks
             .where((book) =>
                 book['title'].toLowerCase().contains(_searchQuery) ||
@@ -147,42 +130,41 @@ class _ExploreViewState extends State<ExploreView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
-
-    // 9. Cek apakah ada hasil pencarian
     final bool noResults = _filteredTopRecommendations.isEmpty &&
-                           _filteredPopularBooks.isEmpty &&
-                           _searchQuery.isNotEmpty;
+        _filteredPopularBooks.isEmpty &&
+        _searchQuery.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2C3E45),
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2C3E45),
+        backgroundColor: colors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: colors.onSurface),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
+        title: Text(
           'Explore Books',
           style: TextStyle(
-            color: Colors.white,
+            color: colors.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
-        // 10. Hapus icon search di AppBar, karena kita ganti dengan TextField di body
         actions: [
           IconButton(
-            icon: const Icon(Icons.info_outline, color: Color(0xFFE8C547)),
+            icon: Icon(Icons.info_outline, color: colors.primary),
             onPressed: () {
               Get.snackbar(
                 'Tentang Halaman Explore',
                 'Data di halaman ini adalah data dummy (contoh).',
                 snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: const Color(0xFF3D5159),
-                colorText: Colors.white,
+                backgroundColor: colors.surface,
+                colorText: colors.onSurface,
               );
             },
           ),
@@ -194,28 +176,25 @@ class _ExploreViewState extends State<ExploreView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 11. Tambahkan TextField untuk Search
               Padding(
                 padding: const EdgeInsets.only(bottom: 24),
                 child: Container(
                   height: 45,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3D5159),
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: TextField(
-                    controller: _searchController, // Hubungkan controller
-                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                    controller: _searchController,
+                    style: TextStyle(color: colors.onSurface.withOpacity(0.7), fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'Search by title or author...',
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 14),
-                      prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 20),
+                      hintStyle: TextStyle(color: colors.onSurface.withOpacity(0.38), fontSize: 14),
+                      prefixIcon: Icon(Icons.search, color: colors.onSurface.withOpacity(0.38), size: 20),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear, color: Colors.white38, size: 20),
-                              onPressed: () {
-                                _searchController.clear();
-                              },
+                              icon: Icon(Icons.clear, color: colors.onSurface.withOpacity(0.38), size: 20),
+                              onPressed: _searchController.clear,
                             )
                           : const SizedBox.shrink(),
                       border: InputBorder.none,
@@ -224,69 +203,48 @@ class _ExploreViewState extends State<ExploreView> {
                   ),
                 ),
               ),
-
-              // 12. Tampilkan UI berdasarkan hasil filter
               if (noResults)
-                _buildEmptySearchState() // Tampilkan jika tidak ada hasil
+                _buildEmptySearchState(colors)
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Top Recommendations Section
-                    // 13. Hanya tampilkan section jika list-nya tidak kosong
                     if (_filteredTopRecommendations.isNotEmpty) ...[
-                      const Text(
+                      Text(
                         '🌟 Top Recomendations',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: colors.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _searchQuery.isEmpty 
-                          ? "Editor's choice of the best books"
-                          : "Hasil pencarian di Top Recommendations",
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 14,
-                        ),
+                        _searchQuery.isEmpty
+                            ? "Editor's choice of the best books"
+                            : "Hasil pencarian di Top Recommendations",
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurface.withOpacity(0.54)),
                       ),
                       const SizedBox(height: 16),
-                      
-                      // 14. Gunakan list yang sudah difilter
-                      ..._filteredTopRecommendations.map((book) => _buildBookCard(book, true)),
-                      
+                      ..._filteredTopRecommendations.map((book) => _buildBookCard(book, true, context)),
                       const SizedBox(height: 32),
                     ],
-                    
-                    // Popular Books Section
-                    // 15. Hanya tampilkan section jika list-nya tidak kosong
                     if (_filteredPopularBooks.isNotEmpty) ...[
-                      const Text(
+                      Text(
                         '🔥 Popular This Week',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: colors.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _searchQuery.isEmpty 
-                          ? 'The most widely read book'
-                          : "Hasil pencarian di Popular This Week",
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 14,
-                        ),
+                        _searchQuery.isEmpty
+                            ? 'The most widely read book'
+                            : "Hasil pencarian di Popular This Week",
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurface.withOpacity(0.54)),
                       ),
                       const SizedBox(height: 16),
-                      
-                      // 16. Gunakan list yang sudah difilter
-                      ..._filteredPopularBooks.map((book) => _buildBookCard(book, false)),
-                      
+                      ..._filteredPopularBooks.map((book) => _buildBookCard(book, false, context)),
                       const SizedBox(height: 24),
                     ],
                   ],
@@ -298,28 +256,27 @@ class _ExploreViewState extends State<ExploreView> {
     );
   }
 
-  // 17. Widget untuk Tampilan "Tidak Ada Hasil"
-  Widget _buildEmptySearchState() {
+  Widget _buildEmptySearchState(ColorScheme colors) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
         child: Column(
           children: [
-            const Icon(Icons.search_off, color: Colors.white24, size: 64),
+            Icon(Icons.search_off, color: colors.onSurface.withOpacity(0.20), size: 64),
             const SizedBox(height: 16),
             Text(
               'No results found for "$_searchQuery"',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Try another keyword for the title or author',
-              style: TextStyle(color: Colors.white54, fontSize: 14),
+              style: TextStyle(color: colors.onSurface.withOpacity(0.54), fontSize: 14),
               textAlign: TextAlign.center,
             ),
           ],
@@ -328,19 +285,19 @@ class _ExploreViewState extends State<ExploreView> {
     );
   }
 
-  Widget _buildBookCard(Map<String, dynamic> book, bool isTopRecommendation) {
+  Widget _buildBookCard(Map<String, dynamic> book, bool isTopRecommendation, BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF3D5159),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: isTopRecommendation 
-          ? Border.all(color: const Color(0xFFE8C547), width: 2)
-          : null,
+        border: isTopRecommendation ? Border.all(color: colors.primary, width: 2) : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha((0.2 * 255).round()),
+            color: colors.shadow.withOpacity(0.12),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -354,11 +311,11 @@ class _ExploreViewState extends State<ExploreView> {
             width: 80,
             height: 120,
             decoration: BoxDecoration(
-              color: book['color'] as Color,
+              color: (book['color'] as Color).withOpacity(0.85),
               borderRadius: BorderRadius.circular(8),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withAlpha((0.3 * 255).round()),
+                  color: colors.shadow.withOpacity(0.25),
                   blurRadius: 6,
                   offset: const Offset(0, 3),
                 ),
@@ -366,122 +323,100 @@ class _ExploreViewState extends State<ExploreView> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              // Gunakan Image.asset karena path ada di assets
               child: (book['imageUrl'] != null && book['imageUrl'].toString().isNotEmpty)
-                ? Image.asset(
-                    book['imageUrl'],
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                    errorBuilder: (context, error, stackTrace) {
-                      return _buildFallbackCover(book['title']);
-                    },
-                  )
-                : _buildFallbackCover(book['title']),
+                  ? Image.asset(
+                      book['imageUrl'],
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                      errorBuilder: (context, error, stackTrace) {
+                        return _buildFallbackCover(book['title'], theme.textTheme, colors);
+                      },
+                    )
+                  : _buildFallbackCover(book['title'], theme.textTheme, colors),
             ),
           ),
           const SizedBox(width: 16),
-          
           // Book Details
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Badge untuk top recommendation
                 if (isTopRecommendation)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8C547),
+                      color: colors.primary,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
+                    child: Text(
                       'TOP PICK',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 10,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                 if (isTopRecommendation) const SizedBox(height: 8),
-                
-                // Title
                 Text(
                   book['title'],
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colors.onSurface,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                
-                // Author
                 Text(
                   'oleh ${book['author']}',
-                  style: const TextStyle(
-                    color: Color(0xFFE8C547),
-                    fontSize: 13,
-                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(color: colors.primary, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                
-                // Rating
                 Row(
                   children: [
-                    const Icon(Icons.star, color: Color(0xFFFFD700), size: 16),
+                    Icon(Icons.star, color: colors.secondary, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       book['rating'].toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurface,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '(${book['reviews']} reviews)',
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 12,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurface.withOpacity(0.54),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                
-                // Description
                 Text(
                   book['description'],
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurface.withOpacity(0.7),
                     height: 1.4,
                   ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 12),
-                
-                // Action Button
                 ElevatedButton.icon(
                   onPressed: () {
-                    // Navigasi ke halaman add dengan data buku sudah terisi
                     Get.toNamed('/add', arguments: {
                       'title': book['title'],
                       'author': book['author'],
                       'description': book['description'],
                     });
                   },
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add to Reading List'),
+                  icon: Icon(Icons.add, size: 18, color: colors.onPrimary),
+                  label: Text('Add to Reading List', style: TextStyle(color: colors.onPrimary)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE8C547),
-                    foregroundColor: Colors.black,
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   ),
                 ),
@@ -493,17 +428,16 @@ class _ExploreViewState extends State<ExploreView> {
     );
   }
 
-  // Helper method untuk fallback cover (jika imageUrl kosong)
-  Widget _buildFallbackCover(String title) {
+  Widget _buildFallbackCover(String title, TextTheme theme, ColorScheme colors) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 10,
+          style: theme.bodySmall?.copyWith(
+            color: colors.onPrimary,
             fontWeight: FontWeight.bold,
+            fontSize: 10,
           ),
           textAlign: TextAlign.center,
           maxLines: 5,

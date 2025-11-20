@@ -12,9 +12,11 @@ import 'views/read_books_view.dart';
 import 'views/splash_view.dart';
 import 'views/explore_view.dart';
 
+
 // --- APLIKASI UTAMA ---
 class ReadingListApp extends StatelessWidget {
   const ReadingListApp({super.key});
+
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +69,7 @@ class ReadingListApp extends StatelessWidget {
     );
   }
 }
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

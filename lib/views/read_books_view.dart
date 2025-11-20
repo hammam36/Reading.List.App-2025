@@ -1,4 +1,3 @@
-// lib/views/read_books_view.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/reading_controller.dart';
@@ -7,22 +6,23 @@ import 'widgets/book_image_widget.dart';
 
 class ReadBooksView extends StatelessWidget {
   ReadBooksView({super.key});
-
   final controller = Get.find<ReadingController>();
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2C3E45),
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2C3E45),
+        backgroundColor: colors.surface,
         elevation: 0,
-        title: const Text('reading finished', style: TextStyle(color: Colors.white)),
+        title: Text('Reading Finished', style: TextStyle(color: colors.onSurface)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: colors.onSurface),
           onPressed: () => Get.back(),
         ),
       ),
@@ -32,8 +32,8 @@ class ReadBooksView extends StatelessWidget {
             await Future.delayed(const Duration(milliseconds: 300));
             controller.list.refresh();
           },
-          color: const Color(0xFFE8C547),
-          backgroundColor: const Color(0xFF3D5159),
+          color: colors.primary,
+          backgroundColor: colors.surface,
           child: Obx(() {
             final books = controller.list.where((b) => b.isRead).toList();
 
@@ -44,25 +44,30 @@ class ReadBooksView extends StatelessWidget {
                   Center(
                     child: Column(
                       children: [
-                        const Icon(Icons.check_circle_outline,
-                            size: 72, color: Color(0xFFE8C547)),
+                        Icon(Icons.check_circle_outline,
+                            size: 72, color: colors.primary),
                         const SizedBox(height: 16),
-            const Text('No reading has been completed yet',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold)),
+                        Text(
+                          'No reading has been completed yet',
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 8),
-            const Text('Mark the reading as complete to collect it here',
-              style: TextStyle(color: Colors.white54)),
+                        Text(
+                          'Mark the reading as complete to collect it here',
+                          style: TextStyle(color: colors.onSurface.withOpacity(0.54)),
+                        ),
                         const SizedBox(height: 24),
                         ElevatedButton.icon(
                           onPressed: () => Get.toNamed('/add'),
-                          icon: const Icon(Icons.add, color: Colors.black),
+                          icon: Icon(Icons.add, color: colors.onPrimary),
                           label: const Text('Add Reading'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE8C547),
-                            foregroundColor: Colors.black,
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
                           ),
                         ),
                       ],
@@ -81,7 +86,7 @@ class ReadBooksView extends StatelessWidget {
                 childAspectRatio: 0.65,
               ),
               itemCount: books.length,
-              itemBuilder: (ctx, i) => _bookCard(books[i]),
+              itemBuilder: (ctx, i) => _bookCard(context, books[i]),
             );
           }),
         ),
@@ -89,15 +94,15 @@ class ReadBooksView extends StatelessWidget {
     );
   }
 
-  Widget _bookCard(ReadingItem item) {
-    final theme = Theme.of(Get.context!);
-
+  Widget _bookCard(BuildContext context, ReadingItem item) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return GestureDetector(
       onTap: () => Get.toNamed('/edit', arguments: item),
       child: Material(
         elevation: 6,
         borderRadius: BorderRadius.circular(14),
-        color: theme.colorScheme.surface,
+        color: colors.surface,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(14),
           child: Column(
@@ -118,7 +123,7 @@ class ReadBooksView extends StatelessWidget {
                     Positioned.fill(
                       child: Container(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
+                          gradient: const LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [Colors.transparent, Colors.black26],
@@ -136,8 +141,8 @@ class ReadBooksView extends StatelessWidget {
                           final prev = item.isRead;
                           controller.setStatus(item.id, !prev);
                         },
-                        backgroundColor: item.isRead ? Colors.green : Colors.black54,
-                        child: Icon(item.isRead ? Icons.remove_done : Icons.check, size: 18, color: Colors.white),
+                        backgroundColor: item.isRead ? Colors.green : colors.surfaceContainerHighest,
+                        child: Icon(item.isRead ? Icons.remove_done : Icons.check, size: 18, color: colors.onPrimary),
                       ),
                     ),
                   ],
@@ -150,9 +155,9 @@ class ReadBooksView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      Text(item.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurface), maxLines: 2, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 6),
-                      Text(item.timeAgo(), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      Text(item.timeAgo(), style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurface.withOpacity(0.68))),
                     ],
                   ),
                 ),

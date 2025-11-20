@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'home_view.dart';
-import '../constants/theme_constants.dart'; // Import AppColors
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -12,47 +11,38 @@ class SplashView extends StatefulWidget {
 }
 
 class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _textFadeAnimation;
+  late final AnimationController _controller;
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<double> _textFadeAnimation;
 
   @override
   void initState() {
     super.initState();
 
-    // 1. Kontroler utama untuk seluruh durasi animasi
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000), // Total durasi 2 detik
+      duration: const Duration(milliseconds: 2000),
     );
 
-    // 2. Animasi Logo (Skala & Fade)
-    // Berjalan dari 0% - 70% durasi (0 - 1400ms)
-    // Menggunakan Kurva 'elasticOut' untuk efek memantul yang modern
     _scaleAnimation = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.0, 0.7, curve: Curves.elasticOut),
     );
+
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.5, curve: Curves.easeIn), // Fade in cepat
+      curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
     );
 
-    // 3. Animasi Teks (Fade)
-    // Berjalan dari 60% - 100% durasi (1200ms - 2000ms)
-    // Muncul setelah logo stabil
     _textFadeAnimation = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.6, 1.0, curve: Curves.easeIn),
     );
 
-    // Mulai animasi
     _controller.forward();
 
-    // 4. Navigasi ke HomeView setelah 3 detik
     Future.delayed(const Duration(seconds: 3), () {
-      // Gunakan 'off' agar pengguna tidak bisa kembali ke Splash Screen
       Get.off(() => HomeView(), transition: Transition.fadeIn);
     });
   }
@@ -63,46 +53,44 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  Widget _buildLogo() {
+  Widget _buildLogo(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       height: 120,
       width: 120,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        // Gunakan warna surface dari tema
-        color: AppColors.surface,
-        // Beri efek 'glow' dengan warna primary
+        color: colors.surface,
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.2),
+            color: colors.primary.withOpacity(0.22),
             blurRadius: 20,
             spreadRadius: 5,
           ),
         ],
       ),
-      child: const Icon(
-        // Ikon buku yang lebih tematik
+      child: Icon(
         Icons.auto_stories_rounded,
         size: 70,
-        // Gunakan warna primary dari tema
-        color: AppColors.primary,
+        color: colors.primary,
       ),
     );
   }
 
-  Widget _buildText() {
-    return const Text(
-      "Reading List App",
+  Widget _buildText(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Text(
+      'Reading List App',
       textAlign: TextAlign.center,
       style: TextStyle(
         fontSize: 26,
         fontWeight: FontWeight.bold,
-        color: Colors.white, // Teks putih di background gelap
+        color: colors.onSurface,
         letterSpacing: 1.5,
         shadows: [
           Shadow(
-            color: Colors.black26,
-            offset: Offset(1, 1),
+            color: colors.onSurface.withOpacity(0.45),
+            offset: const Offset(1, 1),
             blurRadius: 3,
           ),
         ],
@@ -110,18 +98,18 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildLoadingIndicator() {
-    // Memberi 'sesuatu' untuk dilihat selagi menunggu 3 detik
+  Widget _buildLoadingIndicator(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 2800), // Sedikit < 3 detik
+      duration: const Duration(milliseconds: 2800),
       builder: (context, value, child) {
         return SizedBox(
           width: 150,
           child: LinearProgressIndicator(
             value: value,
-            backgroundColor: AppColors.surface,
-            color: AppColors.primary,
+            backgroundColor: colors.surface,
+            color: colors.primary,
             minHeight: 5,
             borderRadius: BorderRadius.circular(10),
           ),
@@ -132,37 +120,29 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      // 5. Gunakan warna background utama aplikasi
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surface,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo akan membesar dan fade in
             ScaleTransition(
               scale: _scaleAnimation,
               child: FadeTransition(
                 opacity: _fadeAnimation,
-                child: _buildLogo(),
+                child: _buildLogo(context),
               ),
             ),
-
             const SizedBox(height: 30),
-
-            // Teks akan fade in setelah logo
-            FadeTransition(
-              opacity: _textFadeAnimation,
-              child: _buildText(),
-            ),
-
+            FadeTransition(opacity: _textFadeAnimation, child: _buildText(context)),
             const SizedBox(height: 80),
-
-            // Indikator loading opsional
-            _buildLoadingIndicator(),
+            _buildLoadingIndicator(context),
           ],
         ),
       ),
     );
   }
 }
+
+

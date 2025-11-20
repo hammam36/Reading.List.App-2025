@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:async'; // Diperlukan untuk StreamSubscription
 import '../controllers/reading_controller.dart';
-import '../constants/theme_constants.dart';
 
 class TagsView extends StatefulWidget {
   const TagsView({super.key});
@@ -19,11 +18,8 @@ class _TagsViewState extends State<TagsView> {
   final _listKey = GlobalKey<AnimatedListState>();
   late List<String> _tags;
   late StreamSubscription<List<String>> _tagsSubscription;
-
-  // --- State Baru untuk Mode Seleksi ---
   bool _isSelectionMode = false;
   final Set<String> _selectedTags = {};
-  // -------------------------------------
 
   @override
   void initState() {
@@ -40,7 +36,6 @@ class _TagsViewState extends State<TagsView> {
   }
 
   void _onTagsChanged(List<String> newTags) {
-    // Deteksi item yang dihapus (dari belakang ke depan)
     for (int i = _tags.length - 1; i >= 0; i--) {
       if (!newTags.contains(_tags[i])) {
         final removedTag = _tags.removeAt(i);
@@ -54,8 +49,6 @@ class _TagsViewState extends State<TagsView> {
         }
       }
     }
-
-    // Deteksi item yang ditambahkan
     for (int i = 0; i < newTags.length; i++) {
       if (!_tags.contains(newTags[i])) {
         _tags.insert(i, newTags[i]);
@@ -67,25 +60,18 @@ class _TagsViewState extends State<TagsView> {
         }
       }
     }
-
-    setState(() {}); // Panggil setState untuk update UI (penting untuk empty state)
+    setState(() {});
   }
 
-  // --- LOGIKA BARU UNTUK MODE SELEKSI ---
-
-  /// Masuk atau keluar dari mode seleksi
   void _toggleSelectionMode() {
     setState(() {
       _isSelectionMode = !_isSelectionMode;
-      _selectedTags.clear(); // Selalu bersihkan seleksi saat ganti mode
+      _selectedTags.clear();
     });
   }
 
-  /// Memilih atau batal memilih satu tag
   void _toggleTagSelection(String tag) {
-    // Hanya bisa memilih jika dalam mode seleksi
     if (!_isSelectionMode) return;
-
     setState(() {
       if (_selectedTags.contains(tag)) {
         _selectedTags.remove(tag);
@@ -95,59 +81,52 @@ class _TagsViewState extends State<TagsView> {
     });
   }
 
-  /// Tampilkan dialog konfirmasi untuk menghapus tag yang dipilih
   void _confirmDeleteSelected() {
+    final colors = Theme.of(context).colorScheme;
     if (_selectedTags.isEmpty) {
       Get.snackbar(
         'No Tags Selected',
         'Please select one or more tags to delete.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.surface,
-        colorText: Colors.white70,
+        backgroundColor: colors.surface,
+        colorText: colors.onSurface.withOpacity(0.8),
       );
       return;
     }
-
     Get.defaultDialog(
       title: 'Delete Selected Tags?',
-      titleStyle: const TextStyle(color: Colors.white),
+      titleStyle: TextStyle(color: colors.onSurface),
       middleText:
           'Are you sure you want to delete ${_selectedTags.length} tag(s)? This will remove them from all associated books.',
-      middleTextStyle: const TextStyle(color: Colors.white70),
-      backgroundColor: AppColors.surface,
+      middleTextStyle: TextStyle(color: colors.onSurface.withOpacity(0.7)),
+      backgroundColor: colors.surface,
       confirm: TextButton(
         onPressed: () {
           final tagsToRemove = _selectedTags.toList();
-          Get.back(); // Tutup dialog
-
-          // Keluar dari mode seleksi
-          // Controller akan otomatis memicu _onTagsChanged
+          Get.back();
           setState(() {
             _isSelectionMode = false;
             _selectedTags.clear();
           });
-
-          // Hapus tag dari controller
           controller.removeTags(tagsToRemove);
         },
-        style: TextButton.styleFrom(backgroundColor: Colors.red.shade800),
-        child: const Text('Delete', style: TextStyle(color: Colors.white)),
+        style: TextButton.styleFrom(backgroundColor: colors.error),
+        child: Text('Delete', style: TextStyle(color: colors.onError)),
       ),
       cancel: TextButton(
         onPressed: () => Get.back(),
-        child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+        child: Text('Cancel', style: TextStyle(color: colors.onSurface.withOpacity(0.7))),
       ),
     );
   }
 
-  // --- (Logic Dialog Add Tag & Submit tidak berubah) ---
-
   void _showAddTagDialog(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     _tagController.clear();
     Get.defaultDialog(
       title: 'Add New Tag',
-      titleStyle: const TextStyle(color: Colors.white, fontSize: 18),
-      backgroundColor: AppColors.surface,
+      titleStyle: TextStyle(color: colors.onSurface, fontSize: 18),
+      backgroundColor: colors.surface,
       content: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -156,16 +135,16 @@ class _TagsViewState extends State<TagsView> {
             TextField(
               controller: _tagController,
               autofocus: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.onSurface),
               decoration: InputDecoration(
                 labelText: 'Tag Name',
-                labelStyle: const TextStyle(color: AppColors.primary),
+                labelStyle: TextStyle(color: colors.primary),
                 enabledBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(color: AppColors.primary),
+                  borderSide: BorderSide(color: colors.primary),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(color: Colors.white, width: 2),
+                  borderSide: BorderSide(color: colors.onSurface, width: 2),
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
@@ -177,17 +156,17 @@ class _TagsViewState extends State<TagsView> {
               children: [
                 TextButton(
                   onPressed: () => Get.back(),
-                  child: const Text(
+                  child: Text(
                     'Cancel',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: colors.onSurface.withOpacity(0.7)),
                   ),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _submitTag,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.black,
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
                   ),
                   child: const Text('Add'),
                 ),
@@ -200,6 +179,7 @@ class _TagsViewState extends State<TagsView> {
   }
 
   void _submitTag() {
+    final colors = Theme.of(context).colorScheme;
     if (_tagController.text.isNotEmpty) {
       final newTag = _tagController.text.trim();
       if (!controller.tags.contains(newTag)) {
@@ -210,8 +190,8 @@ class _TagsViewState extends State<TagsView> {
           'Tag Already Exists',
           '"$newTag" is already in your tag list.',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red.shade800,
-          colorText: Colors.white,
+          backgroundColor: colors.error,
+          colorText: colors.onError,
         );
       }
     }
@@ -219,56 +199,49 @@ class _TagsViewState extends State<TagsView> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.surface,
         elevation: 0,
-        // Tombol leading diubah
         leading: IconButton(
           icon: Icon(
             _isSelectionMode ? Icons.close : Icons.arrow_back,
-            color: Colors.white,
+            color: colors.onSurface,
           ),
           onPressed: () {
             if (_isSelectionMode) {
-              _toggleSelectionMode(); // Jika mode seleksi, tombol ini jadi "Batal"
+              _toggleSelectionMode();
             } else {
-              Get.back(); // Jika mode normal, tombol ini "Kembali"
+              Get.back();
             }
           },
         ),
-        // Judul diubah
         title: Text(
           _isSelectionMode ? 'Select Tags' : 'Manage Tags',
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: colors.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
-        // Tombol aksi diubah
         actions: [
-          // Hanya tampilkan tombol jika list tidak kosong, ATAU jika sedang mode seleksi
           if (_tags.isNotEmpty || _isSelectionMode)
             IconButton(
               icon: Icon(
-                _isSelectionMode
-                    ? Icons.close // Tampilkan 'X' jika sudah di mode seleksi
-                    : Icons.delete_outline, // Tampilkan 'Trash' jika mode normal
-                color: _isSelectionMode ? Colors.white : Colors.red.shade400,
+                _isSelectionMode ? Icons.close : Icons.delete_outline,
+                color: _isSelectionMode ? colors.onSurface : colors.error,
               ),
               onPressed: _toggleSelectionMode,
-              tooltip:
-                  _isSelectionMode ? 'Cancel Selection' : 'Select tags to delete',
+              tooltip: _isSelectionMode ? 'Cancel Selection' : 'Select tags to delete',
             ),
         ],
       ),
       body: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8)
-                .copyWith(bottom: 80), // Padding untuk FAB
+            padding: const EdgeInsets.symmetric(horizontal: 8).copyWith(bottom: 80),
             child: AnimatedList(
               key: _listKey,
               initialItemCount: _tags.length,
@@ -284,52 +257,51 @@ class _TagsViewState extends State<TagsView> {
             opacity: _tags.isEmpty ? 1.0 : 0.0,
             child: IgnorePointer(
               ignoring: _tags.isNotEmpty,
-              child: _buildEmptyState(),
+              child: _buildEmptyState(context),
             ),
           ),
         ],
       ),
-      // FAB diubah menjadi dinamis
       floatingActionButton: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         transitionBuilder: (child, animation) {
           return ScaleTransition(scale: animation, child: child);
         },
         child: _isSelectionMode
-            ? _buildDeleteFab(context) // Tampilkan FAB Hapus
-            : _buildAddFab(context), // Tampilkan FAB Tambah
+            ? _buildDeleteFab(context)
+            : _buildAddFab(context),
       ),
     );
   }
 
-  // FAB untuk mode "Add" (default)
   Widget _buildAddFab(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return FloatingActionButton.extended(
-      key: const ValueKey('add_fab'), // Key untuk AnimatedSwitcher
+      key: const ValueKey('add_fab'),
       onPressed: () => _showAddTagDialog(context),
-      backgroundColor: AppColors.primary,
-      icon: const Icon(Icons.add, color: Colors.black),
-      label: const Text('Add Tag',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600)),
+      backgroundColor: colors.primary,
+      icon: Icon(Icons.add, color: colors.onPrimary),
+      label: Text('Add Tag',
+          style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.w600)),
     );
   }
 
-  // FAB baru untuk mode "Delete"
   Widget _buildDeleteFab(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final count = _selectedTags.length;
     final bool hasSelection = count > 0;
-
     return FloatingActionButton.extended(
-      key: const ValueKey('delete_fab'), // Key untuk AnimatedSwitcher
-      onPressed:
-          _confirmDeleteSelected, // Panggil konfirmasi hapus
-      backgroundColor: hasSelection ? Colors.red.shade800 : Colors.grey.shade700,
+      key: const ValueKey('delete_fab'),
+      onPressed: _confirmDeleteSelected,
+      backgroundColor: hasSelection
+          ? colors.error
+          : colors.surface.withOpacity(0.5),
       icon: Icon(Icons.delete_forever,
-          color: hasSelection ? Colors.white : Colors.grey.shade400),
+          color: hasSelection ? colors.onError : colors.onSurface.withOpacity(0.4)),
       label: Text(
         hasSelection ? 'Delete ($count)' : 'Select Tags',
         style: TextStyle(
-          color: hasSelection ? Colors.white : Colors.grey.shade400,
+          color: hasSelection ? colors.onError : colors.onSurface.withOpacity(0.4),
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -342,7 +314,6 @@ class _TagsViewState extends State<TagsView> {
     Animation<double> animation,
     bool isRemoving,
   ) {
-    // ... (logika animasi tidak berubah)
     if (isRemoving) {
       return SizeTransition(
         sizeFactor: CurvedAnimation(
@@ -382,103 +353,83 @@ class _TagsViewState extends State<TagsView> {
     );
   }
 
-  // --- Widget Item Diperbarui ---
   Widget _buildTagItem(BuildContext context, String tag) {
-    // Perbaikan bug null-check
-    final count = controller.list.where((b) {
-      return (b.tags).contains(tag);
-    }).length;
-    
-    // Cek apakah item ini terseleksi
+    final colors = Theme.of(context).colorScheme;
+    final count = controller.list.where((b) => (b.tags).contains(tag)).length;
     final isSelected = _selectedTags.contains(tag);
-
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: Card(
-        color: AppColors.surface,
+        color: colors.surface,
         elevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          // Beri border jika terseleksi
           side: BorderSide(
-            color: isSelected ? AppColors.primary : Colors.transparent,
+            color: isSelected ? colors.primary : Colors.transparent,
             width: 2,
           ),
         ),
         child: ListTile(
-          // ================== PERUBAHAN DI SINI ==================
           onTap: () {
             if (_isSelectionMode) {
-              // Jika mode seleksi, toggle pilihan
               _toggleTagSelection(tag);
             } else {
-              // Jika mode normal, navigasi ke halaman buku yang difilter
-              
-              // 1. Bersihkan filter lain
               controller.searchQuery.value = '';
               controller.filterStatus.value = 'all';
               controller.sortOrder.value = 'newest';
 
-              // 2. Atur filter tag
               controller.selectedTags.clear();
               controller.selectedTags.add(tag);
 
-              // 3. Navigasi ke halaman semua buku
               Get.toNamed('/all-books');
             }
           },
-          // ================== AKHIR PERUBAHAN ==================
-
-          // Aksi Long Press:
-          // - Selalu masuk ke mode seleksi & langsung pilih item
           onLongPress: () {
             if (!_isSelectionMode) {
               _toggleSelectionMode();
             }
             _toggleTagSelection(tag);
           },
-          // Leading Icon diubah
           leading: Icon(
             _isSelectionMode
                 ? (isSelected
-                    ? Icons.check_circle_rounded // Terseleksi
-                    : Icons.circle_outlined) // Mode seleksi, tapi tdk terseleksi
-                : Icons.label, // Mode normal
+                    ? Icons.check_circle_rounded
+                    : Icons.circle_outlined)
+                : Icons.label,
             color: isSelected || !_isSelectionMode
-                ? AppColors.primary
-                : Colors.white54,
+                ? colors.primary
+                : colors.onSurface.withOpacity(0.6),
           ),
           title: Text(
             tag,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: colors.onSurface,
               fontWeight: FontWeight.w600,
             ),
           ),
           subtitle: Text(
             '$count book${count == 1 ? '' : 's'}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(color: colors.onSurface.withOpacity(0.6), fontSize: 12),
           ),
-          // Trailing icon dihapus (diganti sistem seleksi)
           trailing: null,
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    // ... (logika empty state tidak berubah)
+  Widget _buildEmptyState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.label_off_outlined,
-              color: Colors.white.withOpacity(0.3), size: 80),
+              color: colors.onSurface.withOpacity(0.25), size: 80),
           const SizedBox(height: 24),
           Text(
             'No Tags Yet',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.8),
+              color: colors.onSurface.withOpacity(0.8),
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -489,7 +440,7 @@ class _TagsViewState extends State<TagsView> {
             child: Text(
               'Click the "Add Tag" button to create your first tag.',
               style: TextStyle(
-                color: Colors.white.withOpacity(0.5),
+                color: colors.onSurface.withOpacity(0.5),
                 fontSize: 14,
               ),
               textAlign: TextAlign.center,
